@@ -1,6 +1,6 @@
 // =============================================================
 //  Cliffle: topp 10-lister. Velg ett svar per liste.
-//  Plass 1 gir 1 meter, plass 10 gir 10 meter. Utenfor topp 10 = du faller.
+//  Plass 1 gir 1 meter, plass 10 gir 10 meter. Utenfor topp 10 = nissen faller i vannet.
 //  Data (base64-JSON): { lists: [ { title, measure, source,
 //     top: [{ name, rank, value }],          // topp 10 (delte plasser tillatt)
 //     extra: [{ name, rank?, value? }] } ] }  // feller: utenfor topp 10
@@ -34,10 +34,6 @@ window.Games.cliffle = (function () {
 
     root.innerHTML = `
       <div class="cf">
-        <div class="cf-cliff" aria-hidden="true">
-          <div class="cf-scale"></div>
-          <div class="cf-rope"><div class="cf-climber"></div></div>
-        </div>
         <div class="cf-top">
           <span class="cf-step"></span>
           <span class="cf-depth"></span>
@@ -47,18 +43,9 @@ window.Games.cliffle = (function () {
     const body = root.querySelector('.cf-body');
     const stepEl = root.querySelector('.cf-step');
     const depthEl = root.querySelector('.cf-depth');
-    const climber = root.querySelector('.cf-climber');
-    const scale = root.querySelector('.cf-scale');
-    for (let m = 0; m <= maxTotal; m += 10) {
-      const t = document.createElement('span');
-      t.textContent = `${m} m`;
-      t.style.top = `${(m / maxTotal) * 100}%`;
-      scale.append(t);
-    }
 
     function updateDepth(d = total()) {
-      depthEl.textContent = `Dybde: ${d} m`;
-      climber.style.top = `${(d / maxTotal) * 100}%`;
+      depthEl.textContent = `Totalt: ${d} m`;
     }
 
     function render(animate = false) {
@@ -76,7 +63,7 @@ window.Games.cliffle = (function () {
           <h3 class="cf-title"></h3>
           <p class="cf-measure"></p>
         </div>
-        <p class="cf-hint">Velg ett svar. Jo lenger ned på topp 10, jo dypere kommer du – men bommer du på lista, faller du.</p>
+        <p class="cf-hint">Velg ett svar. Jo lenger ned på topp 10, jo lenger ut på brygga går nissen – men bommer du på lista, faller han i vannet.</p>
         <div class="cf-options" role="listbox"></div>
         <button type="button" class="cf-lock" disabled>Lås svaret</button>`;
       body.querySelector('.cf-title').textContent = L.title;
@@ -136,7 +123,7 @@ window.Games.cliffle = (function () {
       body.querySelector('.cf-meters').textContent = m ? `+${m} m` : '0 m';
       body.querySelector('.cf-verdict').textContent = m
         ? `${pick} er nummer ${m}${m === 10 ? ' – helt på kanten!' : ''}`
-        : `${pick} er ikke på topp 10${e.rank ? ` (nr. ${e.rank})` : ''} – du falt utfor!`;
+        : `${pick} er ikke på topp 10${e.rank ? ` (nr. ${e.rank})` : ''} – plask!`;
       const ol = body.querySelector('.cf-list');
       L.top.slice().sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, 'nb')).forEach((t) => {
         const li = document.createElement('li');
@@ -208,7 +195,7 @@ window.Games.cliffle = (function () {
         </div>
         <ol class="cf-sum"></ol>`;
       body.querySelector('.cf-final-m').textContent = `${d} m`;
-      body.querySelector('.cf-final-of').textContent = `ned stupet (maks ${maxTotal} m)`;
+      body.querySelector('.cf-final-of').textContent = `ut på brygga (maks ${maxTotal} m)`;
       const ol = body.querySelector('.cf-sum');
       lists.forEach((L, i) => {
         const p = st.picks[i];

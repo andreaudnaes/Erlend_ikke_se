@@ -1188,8 +1188,7 @@ html, body {
 /* ---------- Cliffle ---------- */
 .cf {
   width: 100%;
-  display: grid; grid-template-columns: 1fr 44px; grid-template-rows: auto 1fr;
-  column-gap: 12px; row-gap: 12px;
+  display: flex; flex-direction: column; gap: 12px;
 }
 .cf-top { grid-column: 1; display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
 .cf-depth { font-weight: 700; }

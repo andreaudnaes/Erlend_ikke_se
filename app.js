@@ -360,11 +360,11 @@ const HELP = {
     ]
   },
   cliffle: {
-    intro: 'Klatre så langt ned på stupet som du tør.',
+    intro: 'Få nissen så langt ut på brygga som du tør.',
     points: [
       'Du får fem topp 10-lister, én om gangen. Velg ett svar fra lista med navn og lås det.',
-      'Svaret gir like mange meter som plassen det har: nummer 1 gir 1 meter, nummer 10 gir 10 meter.',
-      'Er svaret ikke på topp 10, faller du utfor og får 0 meter på den lista.',
+      'Svaret gir like mange meter som plassen det har: nummer 1 gir 1 meter, nummer 10 gir 10 meter. Nissen går like langt ut på brygga.',
+      'Er svaret ikke på topp 10, faller nissen i vannet og du får 0 meter på den lista.',
       'Et trygt svar gir få meter. Et svar nær bunnen av lista gir mange – hvis du treffer.',
       'Etter hver liste ser du hele topp 10. Maks er 50 meter.'
     ]
