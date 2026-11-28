@@ -56,18 +56,18 @@ window.Games.cliffle = (function () {
       scale.append(t);
     }
 
-    function updateDepth() {
-      const d = total();
+    function updateDepth(d = total()) {
       depthEl.textContent = `Dybde: ${d} m`;
       climber.style.top = `${(d / maxTotal) * 100}%`;
     }
 
-    function render() {
-      updateDepth();
+    function render(animate = false) {
+      const L0 = lists[st.step];
+      updateDepth(animate && L0 ? total() - metersOf(L0, st.picks[st.step]) : total());
       if (st.step >= lists.length) return renderSummary();
       const L = lists[st.step];
       stepEl.textContent = `Liste ${st.step + 1} av ${lists.length}`;
-      if (st.revealed) return renderReveal(L);
+      if (st.revealed) return renderReveal(L, animate);
 
       const options = [...L.top, ...L.extra].map((x) => x.name)
         .sort((a, b) => a.localeCompare(b, 'nb'));
@@ -102,14 +102,28 @@ window.Games.cliffle = (function () {
         st.picks[st.step] = choice;
         st.revealed = true;
         save();
-        render();
-        const m = metersOf(L, choice);
-        const res = body.querySelector('.cf-result');
-        if (res) res.classList.add(m ? 'drop' : 'fall');
+        render(true);
       });
     }
 
-    function renderReveal(L) {
+    // Bryggen: ti planker ut over vannet. Mannen går én planke per meter.
+    const SCENE = `
+      <div class="cf-scene" aria-hidden="true">
+        <div class="cf-count">0 m</div>
+        <div class="cf-water"></div>
+        <div class="cf-pier">${Array.from({ length: 10 }, (_, i) => `<span class="cf-plank"><b>${i + 1}</b></span>`).join('')}</div>
+        <div class="cf-splash"><i></i><i></i><i></i></div>
+        <svg class="cf-man" viewBox="0 0 20 36">
+          <circle cx="10" cy="5" r="4"/>
+          <path class="cf-torso" d="M10 9v13"/>
+          <path class="cf-arm a1" d="M10 12l-5 7"/><path class="cf-arm a2" d="M10 12l5 7"/>
+          <path class="cf-leg l1" d="M10 22l-4 12"/><path class="cf-leg l2" d="M10 22l4 12"/>
+        </svg>
+      </div>`;
+    // plassering i prosent av bredden: 0 = på land, 1–10 = plankene, 11 = utenfor
+    const manX = (i) => (i <= 0 ? 3 : 6 + (i - 0.5) * 8);
+
+    function renderReveal(L, animate) {
       const pick = st.picks[st.step];
       const m = metersOf(L, pick);
       const e = entryOf(L, pick) || {};
@@ -118,13 +132,16 @@ window.Games.cliffle = (function () {
           <h3 class="cf-title"></h3>
           <p class="cf-measure"></p>
         </div>
-        <div class="cf-result ${m ? 'ok' : 'miss'}">
-          <span class="cf-meters"></span>
-          <span class="cf-verdict"></span>
-        </div>
-        <ol class="cf-list"></ol>
-        <p class="cf-source"></p>
-        <button type="button" class="cf-lock cf-next"></button>`;
+        ${SCENE}
+        <div class="cf-after">
+          <div class="cf-result ${m ? 'ok' : 'miss'}">
+            <span class="cf-meters"></span>
+            <span class="cf-verdict"></span>
+          </div>
+          <ol class="cf-list"></ol>
+          <p class="cf-source"></p>
+          <button type="button" class="cf-lock cf-next"></button>
+        </div>`;
       body.querySelector('.cf-title').textContent = L.title;
       body.querySelector('.cf-measure').textContent = L.measure || '';
       body.querySelector('.cf-meters').textContent = m ? `+${m} m` : '0 m';
@@ -151,6 +168,52 @@ window.Games.cliffle = (function () {
         render();
         root.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+      walk(m, animate);
+    }
+
+    let timers = [];
+    function walk(m, animate) {
+      timers.forEach(clearTimeout); timers = [];
+      const scene = body.querySelector('.cf-scene');
+      const man = scene.querySelector('.cf-man');
+      const count = scene.querySelector('.cf-count');
+      const planks = scene.querySelectorAll('.cf-plank');
+      const after = body.querySelector('.cf-after');
+      const target = m || 10;
+      const setStep = (i) => {
+        man.style.left = `${manX(i)}%`;
+        count.textContent = `${Math.min(i, 10)} m`;
+        planks.forEach((p, k) => p.classList.toggle('lit', k < i && i <= 10));
+      };
+      const finish = () => {
+        man.classList.remove('walking');
+        if (m) { count.classList.add('good'); planks[m - 1].classList.add('stop'); }
+        else { count.textContent = 'Plask!'; count.classList.add('bad'); man.classList.add('fallen'); scene.classList.add('splashed'); planks.forEach((p) => p.classList.remove('lit')); }
+        after.classList.add('show');
+        if (animate) setTimeout(() => after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150);
+      };
+      if (!animate) {
+        setStep(target); man.classList.add('instant');
+        if (!m) man.style.left = `${manX(11)}%`;
+        finish(); after.classList.add('now');
+        return;
+      }
+      setStep(0);
+      const STEP = 340;
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      at(250, () => man.classList.add('walking'));
+      for (let i = 1; i <= target; i += 1) at(250 + i * STEP, () => setStep(i));
+      let t = 250 + target * STEP;
+      if (m) {
+        at(t + 250, () => updateDepth());
+        at(t + 250, finish);
+      } else {
+        at(t + 300, () => { count.textContent = 'For langt!'; count.classList.add('bad'); man.classList.remove('walking'); });
+        at(t + 1000, () => { man.classList.add('walking'); man.style.left = `${manX(11)}%`; });
+        at(t + 1400, () => { man.classList.remove('walking'); man.classList.add('falling'); });
+        at(t + 2000, () => scene.classList.add('splashed'));
+        at(t + 2300, finish);
+      }
     }
 
     function renderSummary() {
@@ -182,7 +245,7 @@ window.Games.cliffle = (function () {
     }
 
     render();
-    return () => {};
+    return () => { timers.forEach(clearTimeout); };
   }
 
   // Kun for testing: velg det dypeste svaret på hver liste
