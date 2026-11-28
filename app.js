@@ -4,12 +4,12 @@
 
 // Hvilket spill som ligger bak hver luke
 const GAMES = {
-  1: 'Wordle', 2: 'Zip', 3: 'Connies', 4: 'Pyralinks',
-  5: 'Nonogram', 6: 'Strands', 7: 'Kryssord', 8: 'Pips',
-  9: 'Wordle', 10: 'Zip', 11: 'Pyralinks', 12: 'Connies',
-  13: 'Nonogram', 14: 'Strands', 15: 'Sudoku', 16: 'Kryssord',
-  17: 'Pyralinks', 18: 'Wordle', 19: 'Zip', 20: 'Dobbel runde: Connies',
-  21: 'Nonogram', 22: 'Sudoku', 23: 'Strands', 24: 'Finalen'
+  1: 'Wordle', 2: 'Cliffle', 3: 'Connies', 4: 'Pyralinks',
+  5: 'Nonogram', 6: 'Strands', 7: 'Kryssord', 8: 'Fermi',
+  9: 'Wordle', 10: 'Cliffle', 11: 'Pyralinks', 12: 'Connies',
+  13: 'Nonogram', 14: 'Strands', 15: 'Fermi', 16: 'Kryssord',
+  17: 'Pyralinks', 18: 'Wordle', 19: 'Cliffle', 20: 'Dobbel runde: Connies',
+  21: 'Nonogram', 22: 'Fermi', 23: 'Strands', 24: 'Finalen'
 };
 
 // Plassering på forsiden: [luke, kolonne, rad]
@@ -30,10 +30,8 @@ const PUZZLES = {
   9: { type: 'ordgjetting', answer: 'UElBTk8=' },
   18: { type: 'ordgjetting', answer: 'WUFUWlk=' },
   2: {
-    type: 'zip',
-    size: 8,
-    numbers: [[2, 1, 1], [4, 7, 2], [0, 1, 3], [1, 6, 4], [4, 1, 5], [5, 2, 6], [6, 1, 7], [5, 6, 8], [4, 3, 9], [5, 4, 10], [4, 5, 11], [5, 5, 12]],
-    solution: 'WzE3LCAxNiwgMjQsIDMyLCA0MCwgNDgsIDU2LCA1NywgNTgsIDU5LCA2MCwgNjEsIDYyLCA2MywgNTUsIDQ3LCAzOSwgMzEsIDIzLCAxNSwgNywgNiwgNSwgNCwgMywgMiwgMSwgMCwgOCwgOSwgMTAsIDExLCAxMiwgMTMsIDE0LCAyMiwgMjEsIDIwLCAxOSwgMTgsIDI2LCAyNSwgMzMsIDM0LCA0MiwgNDEsIDQ5LCA1MCwgNTEsIDUyLCA1MywgNTQsIDQ2LCAzOCwgMzAsIDI5LCAyOCwgMjcsIDM1LCA0MywgNDQsIDM2LCAzNywgNDVd' // kun for testknappen
+    type: 'cliffle',
+    data: 'eyJsaXN0cyI6IFt7InRpdGxlIjogIk5vcmdlcyBzdMO4cnN0ZSBieWVyIiwgIm1lYXN1cmUiOiAiVGV0dHN0ZWRlciBldHRlciBmb2xrZXRhbGwsIDEuIGphbnVhciAyMDI1IiwgInNvdXJjZSI6ICJTU0IgLyBTdG9yZSBub3Jza2UgbGVrc2lrb24iLCAidG9wIjogW3sibmFtZSI6ICJPc2xvIiwgInJhbmsiOiAxLCAidmFsdWUiOiAiMSAxMTAgODg3IGlubmIuIn0sIHsibmFtZSI6ICJCZXJnZW4iLCAicmFuayI6IDIsICJ2YWx1ZSI6ICIyNzMgNjI2IGlubmIuIn0sIHsibmFtZSI6ICJTdGF2YW5nZXIvU2FuZG5lcyIsICJyYW5rIjogMywgInZhbHVlIjogIjI0MSA2NDQgaW5uYi4ifSwgeyJuYW1lIjogIlRyb25kaGVpbSIsICJyYW5rIjogNCwgInZhbHVlIjogIjIwMCA2NTIgaW5uYi4ifSwgeyJuYW1lIjogIkRyYW1tZW4iLCAicmFuayI6IDUsICJ2YWx1ZSI6ICIxMjUgNjgwIGlubmIuIn0sIHsibmFtZSI6ICJGcmVkcmlrc3RhZC9TYXJwc2JvcmciLCAicmFuayI6IDYsICJ2YWx1ZSI6ICIxMjIgNzA0IGlubmIuIn0sIHsibmFtZSI6ICJQb3JzZ3J1bm4vU2tpZW4iLCAicmFuayI6IDcsICJ2YWx1ZSI6ICI5NyAwNDMgaW5uYi4ifSwgeyJuYW1lIjogIktyaXN0aWFuc2FuZCIsICJyYW5rIjogOCwgInZhbHVlIjogIjY3IDkyMCBpbm5iLiJ9LCB7Im5hbWUiOiAiVMO4bnNiZXJnIiwgInJhbmsiOiA5LCAidmFsdWUiOiAiNTYgNTMzIGlubmIuIn0sIHsibmFtZSI6ICLDhWxlc3VuZCIsICJyYW5rIjogMTAsICJ2YWx1ZSI6ICI1NiAzMzAgaW5uYi4ifV0sICJleHRyYSI6IFt7Im5hbWUiOiAiTW9zcyIsICJyYW5rIjogMTF9LCB7Im5hbWUiOiAiU2FuZGVmam9yZCIsICJyYW5rIjogMTJ9LCB7Im5hbWUiOiAiSGF1Z2VzdW5kIiwgInJhbmsiOiAxM30sIHsibmFtZSI6ICJBcmVuZGFsIiwgInJhbmsiOiAxNH0sIHsibmFtZSI6ICJCb2TDuCIsICJyYW5rIjogMTV9LCB7Im5hbWUiOiAiVHJvbXPDuCIsICJyYW5rIjogMTZ9LCB7Im5hbWUiOiAiSGFtYXIiLCAicmFuayI6IDE3fSwgeyJuYW1lIjogIkdqw7h2aWsiLCAicmFuayI6IDE4fV19LCB7InRpdGxlIjogIk5vcmdlcyBow7h5ZXN0ZSBmamVsbCIsICJtZWFzdXJlIjogIk1ldGVyIG92ZXIgaGF2ZXQiLCAic291cmNlIjogIlN0b3JlIG5vcnNrZSBsZWtzaWtvbiIsICJ0b3AiOiBbeyJuYW1lIjogIkdhbGRow7hwaWdnZW4iLCAicmFuayI6IDEsICJ2YWx1ZSI6ICIyIDQ2OSBtb2guIn0sIHsibmFtZSI6ICJHbGl0dGVydGluZGVuIiwgInJhbmsiOiAyLCAidmFsdWUiOiAiMiA0NTIgbW9oLiJ9LCB7Im5hbWUiOiAiU3RvcmUgU2thZ2FzdMO4bHN0aW5kIiwgInJhbmsiOiAzLCAidmFsdWUiOiAiMiA0MDUgbW9oLiJ9LCB7Im5hbWUiOiAiU3RvcmUgU3R5Z2dlZGFsc3RpbmQiLCAicmFuayI6IDQsICJ2YWx1ZSI6ICIyIDM4NyBtb2guIn0sIHsibmFtZSI6ICJTa2FyZHN0aW5kZW4iLCAicmFuayI6IDUsICJ2YWx1ZSI6ICIyIDM3NCBtb2guIn0sIHsibmFtZSI6ICJWZXNsZSBHYWxkaMO4cGlnZ2VuIiwgInJhbmsiOiA2LCAidmFsdWUiOiAiMiAzNjggbW9oLiJ9LCB7Im5hbWUiOiAiU3VydG5pbmdzc3VlIiwgInJhbmsiOiA2LCAidmFsdWUiOiAiMiAzNjggbW9oLiJ9LCB7Im5hbWUiOiAiU3RvcmUgTWVtdXJ1dGluZGVuIiwgInJhbmsiOiA4LCAidmFsdWUiOiAiMiAzNjYgbW9oLiJ9LCB7Im5hbWUiOiAiR2plcnR2YXNzdGluZCIsICJyYW5rIjogOSwgInZhbHVlIjogIjIgMzUxIG1vaC4ifSwgeyJuYW1lIjogIlNlbnRyYWx0aW5kIiwgInJhbmsiOiAxMCwgInZhbHVlIjogIjIgMzQ4IG1vaC4ifV0sICJleHRyYSI6IFt7Im5hbWUiOiAiU3RvcmUgSGVsbHN0dWd1dGluZGVuIiwgInJhbmsiOiAxMX0sIHsibmFtZSI6ICJTdG9yanV2dGluZGVuIiwgInJhbmsiOiAxMn0sIHsibmFtZSI6ICJTdG9yZSBLbnV0c2hvbHN0aW5kZW4iLCAicmFuayI6IDEzfSwgeyJuYW1lIjogIkxlaXJow7hlIiwgInJhbmsiOiAxN30sIHsibmFtZSI6ICJCdWtrZWjDuGUiLCAicmFuayI6IDE4fSwgeyJuYW1lIjogIlNuw7hoZXR0YSIsICJyYW5rIjogMjR9LCB7Im5hbWUiOiAiUm9uZHNsb3R0ZXQifV19LCB7InRpdGxlIjogIkp1bGVmaWxtZW5lIHNvbSBoYXIgdGplbnQgbWVzdCBww6Uga2lubyIsICJtZWFzdXJlIjogIkJpbGxldHRpbm50ZWt0ZXIgaSBoZWxlIHZlcmRlbiIsICJzb3VyY2UiOiAiQm94IE9mZmljZSBNb2pvICh2aWEgV2lraXBlZGlhKSIsICJ0b3AiOiBbeyJuYW1lIjogIkdyaW5jaGVuICgyMDE4LCBhbmltZXJ0KSIsICJyYW5rIjogMSwgInZhbHVlIjogIjU1MyBtaWxsLiAkIn0sIHsibmFtZSI6ICJBbGVuZSBoamVtbWUiLCAicmFuayI6IDIsICJ2YWx1ZSI6ICI0NzcgbWlsbC4gJCJ9LCB7Im5hbWUiOiAiQWx2aW4gb2cgZ2plbmdlbiIsICJyYW5rIjogMywgInZhbHVlIjogIjM2NSBtaWxsLiAkIn0sIHsibmFtZSI6ICJBbGVuZSBoamVtbWUgMiIsICJyYW5rIjogNCwgInZhbHVlIjogIjM1OSBtaWxsLiAkIn0sIHsibmFtZSI6ICJHcmluY2hlbiAoMjAwMCwgSmltIENhcnJleSkiLCAicmFuayI6IDUsICJ2YWx1ZSI6ICIzNTAgbWlsbC4gJCJ9LCB7Im5hbWUiOiAiUG9sYXJla3NwcmVzc2VuIiwgInJhbmsiOiA2LCAidmFsdWUiOiAiMzI5IG1pbGwuICQifSwgeyJuYW1lIjogIkVuIGp1bGVmb3J0ZWxsaW5nICgyMDA5KSIsICJyYW5rIjogNywgInZhbHVlIjogIjMyNSBtaWxsLiAkIn0sIHsibmFtZSI6ICJCYXRtYW4gUmV0dXJucyIsICJyYW5rIjogOCwgInZhbHVlIjogIjI2NyBtaWxsLiAkIn0sIHsibmFtZSI6ICJMb3ZlIEFjdHVhbGx5IiwgInJhbmsiOiA5LCAidmFsdWUiOiAiMjQ1IG1pbGwuICQifSwgeyJuYW1lIjogIkRpZSBIYXJkIDIiLCAicmFuayI6IDEwLCAidmFsdWUiOiAiMjQwIG1pbGwuICQifV0sICJleHRyYSI6IFt7Im5hbWUiOiAiRWxmIiwgInJhbmsiOiAxMX0sIHsibmFtZSI6ICJUaGUgSG9saWRheSIsICJyYW5rIjogMTJ9LCB7Im5hbWUiOiAiTmlzc2VuIChUaGUgU2FudGEgQ2xhdXNlKSIsICJyYW5rIjogMTN9LCB7Im5hbWUiOiAiUmVkIE9uZSIsICJyYW5rIjogMTR9LCB7Im5hbWUiOiAiRm91ciBDaHJpc3RtYXNlcyIsICJyYW5rIjogMTl9LCB7Im5hbWUiOiAiR3JlbWxpbnMiLCAicmFuayI6IDIwfV19LCB7InRpdGxlIjogIk5vcmdlcyBtZXN0c2NvcmVuZGUgbGFuZHNsYWdzc3BpbGxlcmUiLCAibWVhc3VyZSI6ICJNw6VsIGZvciBoZXJyZWxhbmRzbGFnZXQsIHBlciBva3RvYmVyIDIwMjYiLCAic291cmNlIjogIlJTU1NGIC8gTkZGIiwgInRvcCI6IFt7Im5hbWUiOiAiRXJsaW5nIEJyYXV0IEhhYWxhbmQiLCAicmFuayI6IDEsICJ2YWx1ZSI6ICI2NSBtw6VsIn0sIHsibmFtZSI6ICJKw7hyZ2VuIEp1dmUiLCAicmFuayI6IDIsICJ2YWx1ZSI6ICIzMyBtw6VsIn0sIHsibmFtZSI6ICJFaW5hciBHdW5kZXJzZW4iLCAicmFuayI6IDMsICJ2YWx1ZSI6ICIyNiBtw6VsIn0sIHsibmFtZSI6ICJBbGV4YW5kZXIgU8O4cmxvdGgiLCAicmFuayI6IDMsICJ2YWx1ZSI6ICIyNiBtw6VsIn0sIHsibmFtZSI6ICJIYXJhbGQgSGVubnVtIiwgInJhbmsiOiA1LCAidmFsdWUiOiAiMjUgbcOlbCJ9LCB7Im5hbWUiOiAiSm9obiBDYXJldyIsICJyYW5rIjogNiwgInZhbHVlIjogIjI0IG3DpWwifSwgeyJuYW1lIjogIlRvcmUgQW5kcsOpIEZsbyIsICJyYW5rIjogNywgInZhbHVlIjogIjIzIG3DpWwifSwgeyJuYW1lIjogIk9sZSBHdW5uYXIgU29sc2tqw6ZyIiwgInJhbmsiOiA3LCAidmFsdWUiOiAiMjMgbcOlbCJ9LCB7Im5hbWUiOiAiR3VubmFyIFRob3Jlc2VuIiwgInJhbmsiOiA5LCAidmFsdWUiOiAiMjIgbcOlbCJ9LCB7Im5hbWUiOiAiU3RlZmZlbiBJdmVyc2VuIiwgInJhbmsiOiAxMCwgInZhbHVlIjogIjIxIG3DpWwifV0sICJleHRyYSI6IFt7Im5hbWUiOiAiSmFuIMOFZ2UgRmrDuHJ0b2Z0IiwgInJhbmsiOiAxMX0sIHsibmFtZSI6ICJNYXJ0aW4gw5hkZWdhYXJkIn0sIHsibmFtZSI6ICJKw7hyZ2VuIFN0cmFuZCBMYXJzZW4ifSwgeyJuYW1lIjogIk1vaGFtZWQgRWx5b3Vub3Vzc2kifSwgeyJuYW1lIjogIktqZXRpbCBSZWtkYWwifSwgeyJuYW1lIjogIkFudG9uaW8gTnVzYSJ9XX0sIHsidGl0bGUiOiAiTWVzdCBwb3B1bMOmcmUgamVudGVuYXZuIiwgIm1lYXN1cmUiOiAiTnlmw7hkdGUgamVudGVyIGkgTm9yZ2UgaSAyMDI1IChhbGxlIHNrcml2ZW3DpXRlcikiLCAic291cmNlIjogIlNTQiIsICJ0b3AiOiBbeyJuYW1lIjogIkVtbWEiLCAicmFuayI6IDEsICJ2YWx1ZSI6ICIzODYgamVudGVyIn0sIHsibmFtZSI6ICJPbGl2aWEiLCAicmFuayI6IDIsICJ2YWx1ZSI6ICIzNzYgamVudGVyIn0sIHsibmFtZSI6ICJOb3JhIiwgInJhbmsiOiAzLCAidmFsdWUiOiAiMzY2IGplbnRlciJ9LCB7Im5hbWUiOiAiU29maWUiLCAicmFuayI6IDQsICJ2YWx1ZSI6ICIzNjQgamVudGVyIn0sIHsibmFtZSI6ICJMZWFoIiwgInJhbmsiOiA1LCAidmFsdWUiOiAiMzU1IGplbnRlciJ9LCB7Im5hbWUiOiAiRWxsYSIsICJyYW5rIjogNiwgInZhbHVlIjogIjM0OCBqZW50ZXIifSwgeyJuYW1lIjogIkZyaWRhIiwgInJhbmsiOiA3LCAidmFsdWUiOiAiMzM3IGplbnRlciJ9LCB7Im5hbWUiOiAiU29maWEiLCAicmFuayI6IDgsICJ2YWx1ZSI6ICIzMzUgamVudGVyIn0sIHsibmFtZSI6ICJFbGxpbm9yIiwgInJhbmsiOiA5LCAidmFsdWUiOiAiMzE5IGplbnRlciJ9LCB7Im5hbWUiOiAiQXN0cmlkIiwgInJhbmsiOiAxMCwgInZhbHVlIjogIjMwOCBqZW50ZXIifV0sICJleHRyYSI6IFt7Im5hbWUiOiAiTWFqYSJ9LCB7Im5hbWUiOiAiU2VsbWEifSwgeyJuYW1lIjogIkluZ3JpZCJ9LCB7Im5hbWUiOiAiQWxtYSJ9LCB7Im5hbWUiOiAiSWJlbiJ9LCB7Im5hbWUiOiAiSGVkZGEifSwgeyJuYW1lIjogIlRoZWEifSwgeyJuYW1lIjogIlNhcmEifV19XX0='
   },
   3: {
     type: 'connies',
@@ -50,16 +48,6 @@ const PUZZLES = {
   7: {
     type: 'kryssord',
     data: 'eyJncmlkIjogWyIjIyMjIyMjUiMjIyIsICJNRUJFRk9SRVlPVSIsICIjIyMjIyMjUSMjIyIsICIjIyMjTyMjVSMjIyIsICIjIyMjQiMjSSMjIyIsICJKVU1QU1RSRUVUIyIsICJBIyMjRSMjTSMjIyIsICJLIyMjUyNQI00jIyIsICJUIyMjUyNSI0EjIyIsICJFI1NQSURFUk1BTiIsICJOIyMjTyNTI00jIyIsICIjIyMjTiNUI0EjIyIsICIjIyMjIyNJI00jIyIsICJOT1RUSU5HSElMTCIsICIjIyMjIyNFI0EjIyJdLCAiYWNyb3NzIjogeyIyIjogIkV0IHNlbWVzdGVyIiwgIjQiOiAiQyB5b3UgYXJlIGRlYWQiLCAiNyI6ICJTcGVsbGluZ2JlZSIsICI4IjogIkFpbuKAmXQgbm8gc3Vuc2hpbmUifSwgImRvd24iOiB7IjEiOiAiQWxkcmkgaWdqZW4gKGbDuHJzdGUgb3JkZXQpIiwgIjMiOiAiTmVpbmVpbmVpIiwgIjQiOiAiRGVsdGUgZW4gZnJvc3NlbnBpenphIG1lZCBzdHVmZmVkIGNydXN0IiwgIjUiOiAiMyBwb3NlciBwb3Bjb3JuIiwgIjYiOiAiSSBzZW5nYSBtZWQgdm9ycyB2ZWdnIGkgdmVnZyJ9LCAibWFya2VkIjogW1sxLCA0XSwgWzEyLCA2XSwgWzEzLCA5XSwgWzcsIDhdLCBbOSwgMF0sIFswLCA3XV19'
-  },
-  8: {
-    type: 'pips',
-    data: 'eyJjZWxscyI6W1swLDNdLFswLDVdLFsxLDNdLFsxLDRdLFsxLDVdLFsyLDJdLFsyLDNdLFsyLDRdLFszLDBdLFszLDFdLFszLDJdLFszLDNdLFs0LDBdLFs0LDFdLFs0LDNdLFs0LDRdLFs1LDBdLFs1LDFdLFs1LDRdLFs1LDVdXSwicmVnaW9ucyI6W3siY2VsbHMiOltbMCw1XV0sInR5cGUiOiJzdW0iLCJuIjo1fSx7ImNlbGxzIjpbWzMsMF1dLCJ0eXBlIjoic3VtIiwibiI6NX0seyJjZWxscyI6W1s0LDFdXSwidHlwZSI6InN1bSIsIm4iOjV9LHsiY2VsbHMiOltbNSw1XV0sInR5cGUiOiJndCIsIm4iOjR9LHsiY2VsbHMiOltbMSw1XSxbMSw0XSxbMiw0XV0sInR5cGUiOiJndCIsIm4iOjl9LHsiY2VsbHMiOltbMiwzXSxbMywzXSxbMCwzXSxbMSwzXV0sInR5cGUiOiJzdW0iLCJuIjo1fSx7ImNlbGxzIjpbWzMsMV0sWzMsMl1dLCJ0eXBlIjoiZ3QiLCJuIjo3fSx7ImNlbGxzIjpbWzUsNF0sWzQsM10sWzQsNF1dLCJ0eXBlIjoibHQiLCJuIjo0fSx7ImNlbGxzIjpbWzUsMF0sWzUsMV1dLCJ0eXBlIjoiZXEiLCJuIjpudWxsfV0sImRvbWlub2VzIjpbWzAsNF0sWzAsMV0sWzQsNV0sWzAsNV0sWzIsM10sWzQsNF0sWzIsNV0sWzIsMl0sWzIsNl0sWzEsMV1dLCJzb2x1dGlvbiI6eyIwLDMiOjEsIjAsNSI6NSwiMSwzIjoxLCIxLDQiOjQsIjEsNSI6MiwiMiwyIjoyLCIyLDMiOjMsIjIsNCI6NCwiMywwIjo1LCIzLDEiOjQsIjMsMiI6NCwiMywzIjowLCI0LDAiOjAsIjQsMSI6NSwiNCwzIjowLCI0LDQiOjEsIjUsMCI6MiwiNSwxIjoyLCI1LDQiOjIsIjUsNSI6Nn0sInRpbGluZyI6W1tbMywzXSxbMywyXV0sW1s0LDNdLFs0LDRdXSxbWzMsMV0sWzMsMF1dLFtbNCwxXSxbNCwwXV0sW1syLDJdLFsyLDNdXSxbWzIsNF0sWzEsNF1dLFtbMSw1XSxbMCw1XV0sW1s1LDBdLFs1LDFdXSxbWzUsNF0sWzUsNV1dLFtbMSwzXSxbMCwzXV1dfQ=='
-  },
-  10: {
-    type: 'zip',
-    size: 8,
-    numbers: [[2, 2, 1], [2, 4, 2], [7, 1, 3], [4, 1, 4], [7, 3, 5], [4, 4, 6], [6, 5, 7], [2, 0, 8], [1, 6, 9], [4, 6, 10], [6, 7, 11]],
-    solution: 'WzE4LCAxOSwgMjAsIDI4LCAyNywgMjYsIDI1LCAyNCwgMzIsIDQwLCA0OCwgNTYsIDU3LCA0OSwgNDEsIDMzLCAzNCwgNDIsIDUwLCA1OCwgNTksIDUxLCA0MywgMzUsIDM2LCA0NCwgNTIsIDYwLCA2MSwgNTMsIDQ1LCAzNywgMjksIDIxLCAxMywgMTIsIDExLCAxMCwgOSwgMTcsIDE2LCA4LCAwLCAxLCAyLCAzLCA0LCA1LCA2LCA3LCAxNSwgMTQsIDIyLCAyMywgMzEsIDMwLCAzOCwgMzksIDQ3LCA0NiwgNTQsIDYyLCA2MywgNTVd'
   },
   11: {
     type: 'pyralinks',
@@ -369,6 +357,16 @@ const HELP = {
       '= betyr at alle rutene i sonen skal ha like mange prikker, og ≠ betyr at alle skal være forskjellige.',
       'Ruter uten farge har ingen regel.',
       'Dra brikkene på plass, og trykk på en brikke for å rotere den.'
+    ]
+  },
+  cliffle: {
+    intro: 'Klatre så langt ned på stupet som du tør.',
+    points: [
+      'Du får fem topp 10-lister, én om gangen. Velg ett svar fra lista med navn og lås det.',
+      'Svaret gir like mange meter som plassen det har: nummer 1 gir 1 meter, nummer 10 gir 10 meter.',
+      'Er svaret ikke på topp 10, faller du utfor og får 0 meter på den lista.',
+      'Et trygt svar gir få meter. Et svar nær bunnen av lista gir mange – hvis du treffer.',
+      'Etter hver liste ser du hele topp 10. Maks er 50 meter.'
     ]
   },
   kryssord: {
