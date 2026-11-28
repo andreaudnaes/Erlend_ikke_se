@@ -106,23 +106,12 @@ window.Games.cliffle = (function () {
       });
     }
 
-    // Bryggen: ti planker ut over vannet. Mannen går én planke per meter.
+    // Bryggen i pikselgrafikk: ti planker ut over vannet. Nissen går én planke per meter.
     const SCENE = `
       <div class="cf-scene" aria-hidden="true">
+        <canvas class="cf-px" width="120" height="50"></canvas>
         <div class="cf-count">0 m</div>
-        <div class="cf-water"></div>
-        <div class="cf-pier">${Array.from({ length: 10 }, (_, i) => `<span class="cf-plank"><b>${i + 1}</b></span>`).join('')}</div>
-        <div class="cf-splash"><i></i><i></i><i></i></div>
-        <svg class="cf-man" viewBox="0 0 20 36">
-          <circle cx="10" cy="5" r="4"/>
-          <path class="cf-torso" d="M10 9v13"/>
-          <path class="cf-arm a1" d="M10 12l-5 7"/><path class="cf-arm a2" d="M10 12l5 7"/>
-          <path class="cf-leg l1" d="M10 22l-4 12"/><path class="cf-leg l2" d="M10 22l4 12"/>
-        </svg>
       </div>`;
-    // plassering i prosent av bredden: 0 = på land, 1–10 = plankene, 11 = utenfor
-    const manX = (i) => (i <= 0 ? 3 : 6 + (i - 0.5) * 8);
-
     function renderReveal(L, animate) {
       const pick = st.picks[st.step];
       const m = metersOf(L, pick);
@@ -172,46 +161,38 @@ window.Games.cliffle = (function () {
     }
 
     let timers = [];
+    let scene = null;
     function walk(m, animate) {
       timers.forEach(clearTimeout); timers = [];
-      const scene = body.querySelector('.cf-scene');
-      const man = scene.querySelector('.cf-man');
-      const count = scene.querySelector('.cf-count');
-      const planks = scene.querySelectorAll('.cf-plank');
+      if (scene) scene.stop();
+      const wrap = body.querySelector('.cf-scene');
+      scene = pixelScene(wrap.querySelector('canvas'));
+      const count = wrap.querySelector('.cf-count');
       const after = body.querySelector('.cf-after');
       const target = m || 10;
-      const setStep = (i) => {
-        man.style.left = `${manX(i)}%`;
-        count.textContent = `${Math.min(i, 10)} m`;
-        planks.forEach((p, k) => p.classList.toggle('lit', k < i && i <= 10));
-      };
+      const setStep = (i) => { scene.go(i); scene.lit(Math.min(i, 10)); count.textContent = `${Math.min(i, 10)} m`; };
       const finish = () => {
-        man.classList.remove('walking');
-        if (m) { count.classList.add('good'); planks[m - 1].classList.add('stop'); }
-        else { count.textContent = 'Plask!'; count.classList.add('bad'); man.classList.add('fallen'); scene.classList.add('splashed'); planks.forEach((p) => p.classList.remove('lit')); }
+        if (m) { count.classList.add('good'); scene.stopAt(m); }
+        else { count.textContent = 'PLASK!'; count.classList.add('bad'); scene.lit(0); }
         after.classList.add('show');
         if (animate) setTimeout(() => after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150);
       };
       if (!animate) {
-        setStep(target); man.classList.add('instant');
-        if (!m) man.style.left = `${manX(11)}%`;
+        if (m) { scene.place(m); scene.lit(m); count.textContent = `${m} m`; }
+        else scene.place(11, true);
         finish(); after.classList.add('now');
         return;
       }
-      setStep(0);
       const STEP = 340;
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-      at(250, () => man.classList.add('walking'));
-      for (let i = 1; i <= target; i += 1) at(250 + i * STEP, () => setStep(i));
-      let t = 250 + target * STEP;
+      for (let i = 1; i <= target; i += 1) at(250 + (i - 1) * STEP, () => setStep(i));
+      const t = 250 + target * STEP;
       if (m) {
-        at(t + 250, () => updateDepth());
-        at(t + 250, finish);
+        at(t + 150, () => { updateDepth(); finish(); });
       } else {
-        at(t + 300, () => { count.textContent = 'For langt!'; count.classList.add('bad'); man.classList.remove('walking'); });
-        at(t + 1000, () => { man.classList.add('walking'); man.style.left = `${manX(11)}%`; });
-        at(t + 1400, () => { man.classList.remove('walking'); man.classList.add('falling'); });
-        at(t + 2000, () => scene.classList.add('splashed'));
+        at(t + 200, () => { count.textContent = 'FOR LANGT!'; count.classList.add('bad'); });
+        at(t + 1000, () => scene.go(11));
+        at(t + 1350, () => scene.fall());
         at(t + 2300, finish);
       }
     }
@@ -245,7 +226,104 @@ window.Games.cliffle = (function () {
     }
 
     render();
-    return () => { timers.forEach(clearTimeout); };
+    return () => { timers.forEach(clearTimeout); if (scene) scene.stop(); };
+  }
+
+
+  // ---------- Pikselscene (120 × 50 piksler, skaleres opp) ----------
+  const PAL = {
+    R: '#C8283A', D: '#8E1624', W: '#F3E6D3', S: '#F2C29B', K: '#2A1A14', G: '#D6AE68', B: '#5A3A22', P: '#E88A8A'
+  };
+  const NISSE = {
+    stand: ['.....W.', '....RR.', '...RRR.', '..RRRR.', '.WWWWW.', '.SKSKS.', '.WSPSW.', '.WWWWW.', 'RRWWWRR', 'RRRWRRR', 'SKKGKKS', '.DD.DD.', '.BB.BB.'],
+    walk1: ['.....W.', '....RR.', '...RRR.', '..RRRR.', '.WWWWW.', '.SKSKS.', '.WSPSW.', '.WWWWW.', 'RRWWWRR', 'RRRWRRR', 'SKKGKKS', '.DD..DD', 'BB....B'],
+    walk2: ['.....W.', '....RR.', '...RRR.', '..RRRR.', '.WWWWW.', '.SKSKS.', '.WSPSW.', '.WWWWW.', 'RRWWWRR', 'RRRWRRR', 'SKKGKKS', '..DDD..', '..BBB..'],
+    fall: ['S.....S', 'R..W..R', 'R..RR.R', 'R.RRR.R', 'RWWWWWR', '.SKSKS.', '.WSKSW.', '.WWWWW.', '..WWW..', '.RRWRR.', '.KKGKK.', '.DD.DD.', '.BB.BB.']
+  };
+  const DIG = {
+    0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
+    3: ['111', '001', '011', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
+    6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111']
+  };
+  const PIER_X = 12, PLANK = 9, PIER_Y = 31, WATER_Y = 41;
+  const centerOf = (i) => (i <= 0 ? 6 : PIER_X + (i - 1) * PLANK + 4);
+
+  function pixelScene(cv) {
+    const g = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const stars = Array.from({ length: 14 }, (_, k) => [(k * 37 + 11) % W, (k * 13 + 3) % 22, k % 3]);
+    let x = centerOf(0), tx = x, lit = 0, stop = 0, y = 0, vy = 0, falling = false, gone = false, splashT = -1;
+    let last = performance.now(), walkT = 0, raf = 0, t0 = last;
+    const px = (c, X, Y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(X, Y, w, h); };
+    const sprite = (rows, X, Y) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px(PAL[ch], X + i, Y + j); }));
+    function draw(now) {
+      const dt = Math.min(50, now - last); last = now;
+      const t = (now - t0) / 1000;
+      // himmel i bånd
+      ['#2A0710', '#330A16', '#3D0E1B', '#481220', '#521626'].forEach((c, k) => px(c, 0, k * 9, W, 9));
+      stars.forEach(([sx, sy, k]) => { if (Math.sin(t * 2 + k * 2 + sx) > -0.3) px(k ? '#D6AE68' : '#F3E6D3', sx, sy); });
+      // land med snø
+      px('#3B2E25', 0, PIER_Y, PIER_X, H - PIER_Y); px('#5E4A3C', 0, PIER_Y + 1, PIER_X - 2, 3);
+      px('#F3E6D3', 0, PIER_Y - 1, PIER_X, 1); px('#F3E6D3', 0, PIER_Y, 4, 1); px('#F3E6D3', 7, PIER_Y, 3, 1);
+      // juletre på land
+      px('#2F6B3A', 2, PIER_Y - 6, 1, 1); px('#2F6B3A', 1, PIER_Y - 5, 3, 2); px('#2F6B3A', 0, PIER_Y - 3, 5, 2); px('#5A3A22', 2, PIER_Y - 1, 1, 1); px('#D6AE68', 2, PIER_Y - 7);
+      // vann
+      px('#1C3A4D', 0, WATER_Y, W, H - WATER_Y); px('#2E5E77', 0, WATER_Y, W, 2);
+      for (let wx = 0; wx < W; wx += 1) {
+        const ph = Math.floor(t * 6);
+        if ((wx + ph) % 12 < 3) px('#6FA3BD', wx, WATER_Y);
+        if ((wx - ph + 5) % 17 < 2) px('#3F7A96', wx, WATER_Y + 4);
+        if ((wx + ph * 2 + 3) % 23 < 2) px('#3F7A96', wx, WATER_Y + 7);
+      }
+      // stolper og planker
+      for (let i = 1; i <= 10; i += 1) {
+        const X = PIER_X + (i - 1) * PLANK;
+        if (i % 2 === 0) px('#4A3423', X + 6, PIER_Y + 2, 2, H - PIER_Y - 2);
+        const on = i <= lit, st = i === stop;
+        px(st ? '#FFE39A' : on ? '#E6C687' : '#A07850', X, PIER_Y, PLANK - 1, 1);
+        px(st ? '#D6AE68' : on ? '#B98E4E' : '#6E4E33', X, PIER_Y + 1, PLANK - 1, 1);
+        // tall under planken
+        const s = String(i), dx = X + Math.floor((PLANK - 1 - (s.length * 4 - 1)) / 2);
+        [...s].forEach((d, k) => DIG[d].forEach((r, j) => [...r].forEach((b, q) => { if (b === '1') px(st ? '#FFE39A' : 'rgba(243,230,211,.55)', dx + k * 4 + q, PIER_Y + 3 + j); })));
+      }
+      // nissen
+      if (!falling) {
+        const dir = Math.sign(tx - x);
+        if (dir) { x += dir * Math.min(Math.abs(tx - x), (PLANK / 340) * dt); walkT += dt; } else walkT = 0;
+        const fr = dir ? (Math.floor(walkT / 110) % 2 ? NISSE.walk1 : NISSE.walk2) : NISSE.stand;
+        const bob = dir && Math.floor(walkT / 110) % 2 ? -1 : 0;
+        sprite(fr, Math.round(x) - 3, PIER_Y - 13 + bob);
+      } else if (!gone) {
+        vy += dt * 0.00035; y += vy * dt;
+        const Y = Math.round(PIER_Y - 13 + y);
+        if (Y > WATER_Y - 4) { gone = true; splashT = now; }
+        else sprite(NISSE.fall, Math.round(x) - 3, Y);
+      }
+      // plask
+      if (splashT >= 0) {
+        const s = (now - splashT) / 1000, cx = Math.round(x);
+        if (s < 0.9) {
+          [[-1, -1.0], [1, -1.0], [-2, -0.7], [2, -0.7], [0, -1.3]].forEach(([vx, v]) => {
+            const dX = Math.round(cx + vx * s * 9), dY = Math.round(WATER_Y - 1 + v * s * 22 + 30 * s * s);
+            if (dY < WATER_Y) px('#F3E6D3', dX, dY);
+          });
+        }
+        const rr = Math.min(9, Math.floor(s * 8));
+        if (s < 2.5) { px('#B9DCEC', cx - rr - 1, WATER_Y, 2, 1); px('#B9DCEC', cx + rr, WATER_Y, 2, 1); }
+        if (s > 0.6) { const bub = Math.floor(s * 3) % 2; px('#B9DCEC', cx + bub, WATER_Y + 2); }
+        px('#C8283A', cx - 1, WATER_Y + 1, 2, 1); px('#F3E6D3', cx + 1, WATER_Y + 1); // lua flyter
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    raf = requestAnimationFrame(draw);
+    return {
+      go(i) { tx = centerOf(i); },
+      lit(n) { lit = n; },
+      stopAt(n) { stop = n; lit = n; },
+      fall() { falling = true; vy = -0.035; },
+      place(i, fallen) { x = tx = centerOf(i); if (fallen) { falling = true; gone = true; splashT = performance.now() - 5000; } },
+      stop() { cancelAnimationFrame(raf); }
+    };
   }
 
   // Kun for testing: velg det dypeste svaret på hver liste
