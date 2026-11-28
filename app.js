@@ -434,6 +434,8 @@ function openGame(n) {
 function showReward(n, won = true) {
   const r = won ? (REWARDS[n] || { title: 'Du klarte det \u2665\uFE0E', text: '' }) : { title: 'Det gikk ikke denne gang. Bedre lykke til i morgen \u2665\uFE0E', text: '' };
   if (!r) return;
+  // Poengspill (Cliffle, Fermi) viser bare egen hilsen, ikke «Du klarte det»
+  if (['Cliffle', 'Fermi'].includes(GAMES[n]) && !(REWARDS[n] && REWARDS[n].text)) return;
   if ($('game-area').querySelector('.reward')) return; // allerede vist
   const card = document.createElement('div');
   card.className = 'reward';
