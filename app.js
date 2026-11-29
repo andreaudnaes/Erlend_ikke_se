@@ -27,7 +27,15 @@ const LAYOUT = [
 // Innholdet i hver luke. Svarene er kodet (base64) så de ikke står i klartekst.
 const PUZZLES = {
   1: { type: 'ordgjetting', answer: 'S0FLQU8=' },
+  8: {
+    type: 'fermi',
+    data: 'eyJxdWVzdGlvbnMiOiBbeyJxIjogIkh2b3IgbWFuZ2Uga29wcGVyIGthZmZlIGRyaWtrZXIgYWxsZSBub3JkbWVubiB0aWwgc2FtbWVuIGh2ZXIgZGFnPyIsICJzaG9ydCI6ICJLYWZmZSBwZXIgZGFnIiwgImFuc3dlciI6IDEyMDAwMDAwLjAsICJhbnN3ZXJUZXh0IjogImNhLiAxMiBtaWxsaW9uZXIga29wcGVyIiwgInNvdXJjZSI6ICJOb3JzayBLYWZmZWluZm9ybWFzam9uIC8gSXBzb3MiLCAiZmFjdCI6ICJEZXQgZXIgb3ZlciB0byBrb3BwZXIgcGVyIGlubmJ5Z2dlciDigJMgYmFieWVyIG9nIGJhcm4gaW5rbHVkZXJ0LiJ9LCB7InEiOiAiSHZpcyBhbGxlIHNvbSBib3IgaSBOb3JnZSBza3VsbGUgc2l0dGUgcMOlIFVsbGV2YWFsIHNhbXRpZGlnLCBodm9yIG1hbmdlIFVsbGV2YWFsLXN0YWRpb25lciBtw6V0dGUgdmkgaGF0dD8iLCAic2hvcnQiOiAiVWxsZXZhYWwtc3RhZGlvbmVyIiwgImFuc3dlciI6IDIwMSwgImFuc3dlclRleHQiOiAiY2EuIDIwMCBzdGFkaW9uZXIiLCAic291cmNlIjogIlNTQiAoNSA2MzMgNzcwIGlubmJ5Z2dlcmUpIG9nIFVsbGV2YWFsIFN0YWRpb24gKDI4IDAwMCBwbGFzc2VyKSIsICJmYWN0IjogIlVsbGV2YWFsIGhhciBwbGFzcyB0aWwgMjggMDAwIHRpbHNrdWVyZSBww6UgZm90YmFsbGthbXAsIG9nIGRldCBib3IgNSw2IG1pbGxpb25lciBpIE5vcmdlLiJ9LCB7InEiOiAiSHZvciBtYW5nZSBtYXVyIGZpbm5lcyBkZXQgcMOlIGpvcmRhPyIsICJzaG9ydCI6ICJNYXVyIHDDpSBqb3JkYSIsICJhbnN3ZXIiOiAyZSsxNiwgImFuc3dlclRleHQiOiAiY2EuIDIwIGJpbGxpYXJkZXIiLCAic291cmNlIjogIlNjaHVsdGhlaXNzIG0uZmwuLCBQTkFTIDIwMjIiLCAiZmFjdCI6ICIyMCAwMDAgMDAwIDAwMCAwMDAgMDAwIG1hdXIg4oCTIHJ1bmR0IDIsNSBtaWxsaW9uZXIgcGVyIG1lbm5lc2tlLiBPZyBmb3Jza2VybmUgdHJvciBkZXQgZWdlbnRsaWcgZXIgZW5kYSBmbGVyZS4ifV19'
+  },
   9: { type: 'ordgjetting', answer: 'UElBTk8=' },
+  15: {
+    type: 'fermi',
+    data: 'eyJxdWVzdGlvbnMiOiBbeyJxIjogIkh2b3IgbWFuZ2Ugc3Byw6VrIHNuYWtrZXMgaSB2ZXJkZW4gaSBkYWc/IiwgInNob3J0IjogIlNwcsOlayBpIHZlcmRlbiIsICJhbnN3ZXIiOiA3MTY0LCAiYW5zd2VyVGV4dCI6ICI3IDE2NCBzcHLDpWsiLCAic291cmNlIjogIkV0aG5vbG9ndWUiLCAiZmFjdCI6ICJQYXB1YSBOeS1HdWluZWEgYWxlbmUgaGFyIHJ1bmR0IDg0MCBhdiBkZW0uIn0sIHsicSI6ICJIdm9yIG1hbmdlIGJhYnllciBibGlyIGbDuGR0IGkgdmVyZGVuIGh2ZXJ0IGTDuGduPyIsICJzaG9ydCI6ICJCYWJ5ZXIgcGVyIGTDuGduIiwgImFuc3dlciI6IDM2MzAwMCwgImFuc3dlclRleHQiOiAiY2EuIDM2MyAwMDAgYmFieWVyIiwgInNvdXJjZSI6ICJGTiwgV29ybGQgUG9wdWxhdGlvbiBQcm9zcGVjdHMgMjAyNCIsICJmYWN0IjogIkRldCBlciBvbXRyZW50IGZpcmUgYmFieWVyIGh2ZXJ0IGVuZXN0ZSBzZWt1bmQuIn0sIHsicSI6ICJIdm9yIG1hbmdlIGjDuG5zIGZpbm5lcyBkZXQgaSB2ZXJkZW4/IiwgInNob3J0IjogIkjDuG5zIGkgdmVyZGVuIiwgImFuc3dlciI6IDI3MjAwMDAwMDAwLjAsICJhbnN3ZXJUZXh0IjogImNhLiAyNyBtaWxsaWFyZGVyIGjDuG5zIiwgInNvdXJjZSI6ICJGQU8gKEZBT1NUQVQgMjAyMykiLCAiZmFjdCI6ICJEZXQgZXIgbWVyIGVubiB0cmUgaMO4bnMgcGVyIG1lbm5lc2tlIHDDpSBqb3JkYS4ifV19'
+  },
   18: { type: 'ordgjetting', answer: 'WUFUWlk=' },
   2: {
     type: 'cliffle',
@@ -96,6 +104,10 @@ const PUZZLES = {
       E: '#E0312B', // baklys
       S: '#F3E6D3'  // dødninghode
     }
+  },
+  22: {
+    type: 'fermi',
+    data: 'eyJxdWVzdGlvbnMiOiBbeyJxIjogIkh2b3IgbWFuZ2UgZ2FuZ2VyIG3DpXR0ZSBkdSBicmV0dGV0IGV0IEE0LWFyayBww6UgbWlkdGVuIGZvciBhdCB0eWtrZWxzZW4gc2t1bGxlIG7DpSBoZWx0IHRpbCBtw6VuZW4/IiwgInNob3J0IjogIkJyZXR0ZSBhcmtldCB0aWwgbcOlbmVuIiwgImFuc3dlciI6IDQyLCAiYW5zd2VyVGV4dCI6ICI0MiBnYW5nZXIiLCAic291cmNlIjogIlV0cmVnbmluZzogZXQgYXJrIGVyIGNhLiAwLDEgbW0gdHlrdCwgb2cgdHlra2Vsc2VuIGRvYmxlcyBmb3IgaHZlciBicmV0dGluZy4gTcOlbmVuIGVyIDM4NCA0MDAga20gdW5uYS4iLCAiZmFjdCI6ICJFdHRlciAxMCBicmV0dGluZ2VyIGVyIGFya2V0IDEwIGNtIHR5a3QsIGV0dGVyIDMwIG92ZXIgMTAwIGttLCBvZyBldHRlciA0MiBuw6VyIGRldCBmb3JiaSBtw6VuZW4uIE9nIGphIOKAkyA0MiBlciBvZ3PDpSBzdmFyZXQgcMOlIGxpdmV0LCB1bml2ZXJzZXQgb2cgYWx0IGkgSGFpa2VyZW5zIGd1aWRlIHRpbCBnYWxha3NlbiDwn5iEIn0sIHsicSI6ICJIdm9yIG1hbmdlIEdvb2dsZS1zw7hrIGdqw7hyZXMgaSB2ZXJkZW4gaHZlciBkYWc/IiwgInNob3J0IjogIkdvb2dsZS1zw7hrIHBlciBkYWciLCAiYW5zd2VyIjogMTM3MDAwMDAwMDAuMCwgImFuc3dlclRleHQiOiAiY2EuIDE0IG1pbGxpYXJkZXIgc8O4ayIsICJzb3VyY2UiOiAiR29vZ2xlIChvdmVyIDUgYmlsbGlvbmVyIHPDuGsgaSDDpXJldCwgMjAyNSkiLCAiZmFjdCI6ICJEZXQgZXIgcnVuZHQgMTYwIDAwMCBzw7hrIGh2ZXJ0IGVuZXN0ZSBzZWt1bmQuIn0sIHsicSI6ICJIdm9yIG1hbmdlIG1lbm5lc2tlciBoYXIgbGV2ZCBww6Ugam9yZGEgbm9lbnNpbm5lPyIsICJzaG9ydCI6ICJNZW5uZXNrZXIgc29tIGhhciBsZXZkIiwgImFuc3dlciI6IDExNzAwMDAwMDAwMC4wLCAiYW5zd2VyVGV4dCI6ICJjYS4gMTE3IG1pbGxpYXJkZXIiLCAic291cmNlIjogIlBvcHVsYXRpb24gUmVmZXJlbmNlIEJ1cmVhdSIsICJmYWN0IjogIkRldCBiZXR5ciBhdCBydW5kdCA3ICUgYXYgYWxsZSBtZW5uZXNrZXIgc29tIG5vZW4gZ2FuZyBlciBmw7hkdCwgbGV2ZXIgaSBkYWcuIn1dfQ=='
   },
   23: {
     type: 'strands',
@@ -375,6 +387,16 @@ const HELP = {
       'Er svaret ikke på topp 10, faller nissen i vannet og du får 0 meter på den lista.',
       'Et trygt svar gir få meter. Et svar nær bunnen av lista gir mange – hvis du treffer.',
       'Etter hver liste ser du hele topp 10. Maks er 50 meter.'
+    ]
+  },
+  fermi: {
+    intro: 'Anslå et tall du egentlig ikke vet – men kan resonnere deg fram til.',
+    points: [
+      'Du får tre spørsmål, ett om gangen. Skriv inn ditt beste anslag og lås det. Du har bare ett forsøk.',
+      'Du kan skrive vanlige tall (f.eks. 25 000) eller med ord som «12 mill» eller «3 mrd».',
+      'Du får en ×-verdi for hvor langt unna du var: ×1,5 betyr 50 % for høyt eller en tredjedel for lavt. ×1,0 er perfekt.',
+      'Til slutt får du Fermi-snittet av alle tre. Jo nærmere ×1,0, jo bedre.',
+      'Tips: del opp spørsmålet i ting du kan anslå, og gang dem sammen.'
     ]
   },
   kryssord: {
