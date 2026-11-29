@@ -1305,3 +1305,4 @@ html, body {
 .cf-sum li.fm-row { grid-template-columns: 1fr auto; }
 .cf-sum li.fm-row.meh .m, .cf-sum li.fm-row.bad .m { color: #F07A9A; }
 .cf-sum li.fm-row.gold .m, .cf-sum li.fm-row.good .m { color: #9CC98A; }
+.cf-sum li.fm-row .d { margin-right: 6px; font-weight: 400; opacity: .7; }

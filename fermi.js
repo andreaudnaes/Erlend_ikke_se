@@ -185,16 +185,20 @@ window.Games.fermi = (function () {
           <p class="fm-rating"></p>
         </div>
         <ul class="cf-sum"></ul>
-        <p class="cf-hint">Fermi-snitt: hver bom teller like mye, enten den er for høy eller for lav.</p>`;
+        <p class="cf-hint">&gt; betyr for høyt, &lt; betyr for lavt. Fermi-snitt: hver bom teller like mye, enten den er for høy eller for lav.</p>`;
       body.querySelector('.fm-big').textContent = fmtX(avg);
       body.querySelector('.fm-rating').textContent = rating;
       const ul = body.querySelector('.cf-sum');
       qs.forEach((Q, i) => {
         const li = document.createElement('li');
         li.className = `fm-row ${tier(fs[i])}`;
-        li.innerHTML = '<span class="t"></span><span class="m"></span>';
+        li.innerHTML = '<span class="t"></span><span class="m"><span class="d"></span></span>';
         li.querySelector('.t').textContent = Q.short || Q.q;
-        li.querySelector('.m').textContent = fmtX(fs[i]);
+        const g = st.guesses[i];
+        const d = li.querySelector('.d');
+        d.textContent = fs[i] < 1.005 ? '=' : g > Q.answer ? '>' : '<';
+        d.title = fs[i] < 1.005 ? 'perfekt' : g > Q.answer ? 'for høyt' : 'for lavt';
+        li.querySelector('.m').append(fmtX(fs[i]));
         ul.append(li);
       });
       if (!st.done) { st.done = true; save(); }
