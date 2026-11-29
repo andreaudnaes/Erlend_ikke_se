@@ -8,7 +8,7 @@ const GAMES = {
   5: 'Nonogram', 6: 'Strands', 7: 'Kryssord', 8: 'Fermi',
   9: 'Wordle', 10: 'Cliffle', 11: 'Pyralinks', 12: 'Connies',
   13: 'Nonogram', 14: 'Strands', 15: 'Fermi', 16: 'Kryssord',
-  17: 'Pyralinks', 18: 'Wordle', 19: 'Cliffle', 20: 'Dobbel runde: Connies',
+  17: 'Pyralinks', 18: 'Wordle', 19: 'Cliffle', 20: 'Connies',
   21: 'Nonogram', 22: 'Fermi', 23: 'Strands', 24: 'Finalen'
 };
 
