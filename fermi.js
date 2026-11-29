@@ -63,7 +63,7 @@ window.Games.fermi = (function () {
     return nb(n, n < 10 ? 2 : 0);
   }
   const factorOf = (guess, ans) => Math.max(guess / ans, ans / guess);
-  const fmtX = (f) => `×${f < 10 ? nb(Math.round(f * 10) / 10, 1).replace(/^(\d+)$/, '$1,0') : nb(Math.round(f))}`;
+  const fmtX = (f) => `×${f < 100 ? f.toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : nb(Math.round(f))}`;
   const tier = (f) => (f <= 1.2 ? 'gold' : f <= 1.5 ? 'good' : f <= 2 ? 'ok' : f <= 3 ? 'meh' : 'bad');
   const RATING = [
     [1.2, 'Fermi selv ville vært stolt 🏆'],
